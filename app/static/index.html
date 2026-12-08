@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BankAssist AI</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:0 16px;color:#1c2430}
+input{width:70%;padding:.6rem}button{padding:.6rem 1rem}
+pre{background:#f3f5f8;padding:1rem;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+<h1>BankAssist AI</h1>
+<p>Demo on synthetic data.</p>
+<h2>Ask the policy documents</h2>
+<form data-url="/api/ask"><input value="When is a cheque considered stale?"> <button>Ask</button><pre></pre></form>
+<h2>Query the database</h2>
+<form data-url="/api/query"><input value="Show total balance by city"> <button>Run</button><pre></pre></form>
+<script>
+for (const f of document.querySelectorAll("form")) f.onsubmit = async e => {
+  e.preventDefault();
+  const out = f.querySelector("pre");
+  out.textContent = "Working...";
+  try {
+    const r = await fetch(f.dataset.url, {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({question: f.querySelector("input").value})});
+    out.textContent = JSON.stringify(await r.json(), null, 2);
+  } catch (err) { out.textContent = "Request failed: " + err.message; }
+};
+</script>
